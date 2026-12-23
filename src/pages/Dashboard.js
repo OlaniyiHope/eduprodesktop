@@ -1,6 +1,6 @@
 
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useContext } from "react";
 
 import axios from "axios";
 import {
@@ -9,18 +9,33 @@ import {
   FaHome,
   FaNewspaper,
   FaSignOutAlt,
-  FaStickyNote
+  FaStickyNote,
+  FaChevronDown, FaUserCircle, FaUsers 
 } from "react-icons/fa";
 import { useNavigate } from "react-router-dom";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
+import { loadResults } from "../utils/resultsStore";
 import useAuth from "../hooks/useAuth";
 import AddUser from "./AddUser";
 import "./admin.css";
 import { useSidebar } from "./SidebarProvider";
+import practiceIcon from "./practiceicon/p1.png";
+import studyIcon from "./practiceicon/p2.png";
+import gamesIcon from "./practiceicon/p3.png";
+import savedIcon from "./practiceicon/p4.png";
+import searchIcon from "./practiceicon/p5.png";
+import joinIcon from "./practiceicon/p6.png";
+import forumIcon from "./practiceicon/p7.png";
+import { AuthContext } from "../contexts/AuthContext";
+import SideNav from "./SideNav";
+
+
 const Dashboard = () => {
-  const { user } = useAuth(); // Access the authenticated user
+  // const { user } = useAuth(); // Access the authenticated user
+  const { user } = useContext(AuthContext); // ✅ Use this for username/email
+
   const [points, setPoints] = useState([]);
   const { isSidebarOpen } = useSidebar(); // use context to get sidebar state
   const [showModal, setShowModal] = useState(false);
@@ -29,78 +44,68 @@ const Dashboard = () => {
  const { logout } = useAuth()
   const navigate = useNavigate();
   const [currentPage, setCurrentPage] = useState(1);
+  const [open, setOpen] = useState(false);
+  const [profiles, setProfiles] = useState([]);
+  const dropdownRef = useRef(null);
+    const isActivated = localStorage.getItem("isActivated") === "true";
 
-  const [visions, setVisions] = useState([]);
-  const [loading, setLoading] = useState(true);
+const handleActivationClick = () => {
+  if (!isActivated) {
+    navigate("/activate"); // 👈 wherever your activation page is
+  }
+};
+const [latestResult, setLatestResult] = useState(null);
 
-  useEffect(() => {
-    const fetchVisions = async () => {
-      try {
-        // Get the token from localStorage or a global state
-        const token = localStorage.getItem("jwtToken"); // Change this based on your actual method of storing the token
-
-        if (!token) {
-          console.error("No authentication token found");
-          return;
-        }
-        console.log("API URL:", `${apiUrl}/api/get-all`);
-        console.log("Auth Token:", token);
-
-        // Add token to the headers
-        const response = await axios.get(`${apiUrl}/api/get-all`, {
-          headers: {
-            Authorization: `Bearer ${token}`, // Adding the token to Authorization header
-          },
-        });
-        console.log("Full Response:", response);
-
-        setVisions(response.data); // Assuming the API response contains the visions
-      } catch (error) {
-        console.error("Error fetching visions:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchVisions();
-  }, []);
-function FeatureCard({ title, active }) {
-  return (
-    <div className={`feature-card ${active ? "active" : ""}`}>
-      <div className="icon" />
-      <p>{title}</p>
-    </div>
-  );
-}
+useEffect(() => {
+  loadResults()
+    .then((results) => setLatestResult(results[0] ?? null))
+    .catch((err) => console.error("Could not load latest result:", err));
+}, []);
   // Paginate the cards
 
-  const updateTableData = async () => {
-    try {
-      const response = await axios.get(`${apiUrl}/api/get-all`);
-      setVisions(response.data); // Update the visions state with the new list
-    } catch (error) {
-      console.error("Error fetching updated visions:", error);
-    }
-  };
-
   const boxColors = [
-    "#dc3545", // Red
-    "#0d3978", // Dark Blue
-    "#007bff", // Blue
-    "#28a745", // Green
-    "#ffc107", // Yellow
-    "#6610f2", // Purple
-    "#17a2b8", // Teal
-    "#fd7e14", // Orange
-    "#6c757d", // Gray
+    "#f4f4f4", // Red
+    "#f4f4f4", // Dark Blue
+    "#f4f4f4", // Blue
+    "#f4f4f4", // Green
+    "#f4f4f4", // Yellow
+    "#f4f4f4", // Purple
+    "#f4f4f4", // Teal
+    "#f4f4f4", // Orange
+    "#f4f4f4", // Gray
   ];
-  const handleClick = (title) => {
-    if (title === "Practice for UTME") {
-      navigate("/practice-exam"); // Adjust the route as needed
-    }else if (title === "Read/Listen to Study Material"){
-      navigate("/study-material");
-    }
-  };
+  // const handleClick = (title) => {
+  //   if (title === "Practice for UTME") {
+  //     navigate("/practice-exam"); // Adjust the route as needed
+  //   }else if (title === "Read/Listen to Study Material"){
+  //     navigate("/study-material");
+  //   }
+  // };
+//   const handleClick = (title) => {
+//   if (title === "Practice for UTME") {
+//     navigate("/practice-exam");
+//   } else if (title === "Read/Listen to Study Material") {
+//     navigate("/study-material");
+//   } else if (title === "Join Forum") {
+//     window.open("https://www.facebook.com/groups/jambtutorials/", "_blank");
+//   }
+// };
+
+const handleClick = (title) => {
+  if (title === "Practice for UTME") {
+    navigate("/practice-exam");
+  } else if (title === "Read/Listen to Study Material") {
+    navigate("/study-material");
+  } else if (title === "Join Forum") {
+    window.open("https://www.facebook.com/groups/jambtutorials/", "_blank");
+  } else if (title === "Saved Question") {
+    navigate("/saved-questions"); // 👈 add this
+  }
+   else if (title === "See Learning Recommendation") {
+  navigate("/recommendations");
+}
+};
+const [showNewsModal, setShowNewsModal] = useState(false);
 
   
 
@@ -118,41 +123,35 @@ useEffect(() => {
     navigate("/login");
   };
 
+useEffect(() => {
+    const loadProfiles = async () => {
+      if (!user?.id) return;
+
+      const res = await window.electron.ipcRenderer.invoke(
+        "profiles:list",
+        user.id
+      );
+      setProfiles(res);
+    };
+
+    loadProfiles();
+  }, [user]);
+
+  // close dropdown on outside click
+  useEffect(() => {
+    const handler = (e) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
 
  return (
   <div className="dashboard">
     {/* SIDEBAR — 20% */}
-    <aside className="sidebar">
-      <div className="profile">
-        <div className="avatar" />
-        <div className="bell">
-          <FaBell />
-          <span className="badge">23</span>
-        </div>
-      </div>
-
-      <nav>
-        <button className="active"    onClick={() => navigate("/dashboard")}>
-          <FaHome /> Home
-        </button>
-        <button>
-          <FaStickyNote /> Notes
-        </button>
-        <button>
-          <FaNewspaper /> News
-        </button>
-        <button>
-          <FaCog /> Settings
-        </button>
-      </nav>
-
-
-<AddUser
-  open={showModal}
-  onClose={() => setShowModal(false)}
-/>
-
-    </aside>
+ <SideNav />
 
     {/* BODY — 80% */}
     <main className="bodys">
@@ -171,10 +170,23 @@ useEffect(() => {
       </button>
       </header>
 
-           <p className="subtitle">
-            Hello there, we have a study plan drafted just for you.
-          </p>
-          <button className="primary-btn2">Get started</button>
+        <p className="subtitle">
+  Hello there, we have a study plan drafted just for you.
+</p>
+
+<div style={{ display: "flex", gap: "12px", alignItems: "center" }}>
+<button className="primary-btn2" style={{ backgroundColor: "#042954" }} onClick={() => navigate("/study-material")}>
+  Get started
+</button>
+
+  <button
+    className={isActivated ? "activated-btn" : "activation-btn"}
+    onClick={handleActivationClick}
+    disabled={isActivated}
+  >
+    {isActivated ? "Activated ✓" : "Activate Account"}
+  </button>
+</div>
 
       {/* BODY CONTENT */}
       <div className="body-content">
@@ -186,10 +198,11 @@ useEffect(() => {
     <div className="grid-label">Offline Features</div>
 
     {[
-      { icon: "fas fa-book", title: "Practice for UTME" },
-      { icon: "fas fa-feather-alt", title: "Read/Listen to Study Material" },
-      { icon: "fas fa-graduation-cap", title: "Play Games" },
-      { icon: "fas fa-university", title: "Saved Question" },
+  { icon: practiceIcon, title: "Practice for UTME" },
+  { icon: studyIcon, title: "Read/Listen to Study Material" },
+  // { icon: gamesIcon, title: "Play Games" },
+  { icon: savedIcon, title: "Saved Question" },
+
     ].map((item, index) => (
       <div
         key={`offline-${index}`}
@@ -198,9 +211,15 @@ useEffect(() => {
         onClick={() => handleClick(item.title)}
       >
         <div className="box-icon">
-          <i className={item.icon} />
+     <img
+  src={item.icon}
+  alt={item.title}
+  className="grid-icon"
+   style={{width: "30px", height: "30px"}}
+/>
+
         </div>
-        <h6>{item.title}</h6>
+        <h6 style={{color: "black"}}>{item.title}</h6>
       </div>
     ))}
 
@@ -208,9 +227,16 @@ useEffect(() => {
     <div className="grid-label">Online Features</div>
 
     {[
-      { icon: "fas fa-chalkboard-teacher", title: "Search for Tutors" },
-      { icon: "fas fa-microscope", title: "Join Forum" },
-      { icon: "fas fa-globe", title: "See Learning Recommendation" },
+      // { icon: "fas fa-chalkboard-teacher", title: "Search for Tutors" },
+      // { icon: "fas fa-microscope", title: "Join Forum" },
+      // { icon: "fas fa-globe", title: "See Learning Recommendation" },
+
+    
+  // { icon: searchIcon, title: "Search for Tutors" },
+  { icon: joinIcon, title: "Join Forum" },
+  { icon: forumIcon, title: "See Learning Recommendation" },
+
+
     ].map((item, index) => (
       <div
         key={`online-${index}`}
@@ -219,9 +245,15 @@ useEffect(() => {
         onClick={() => handleClick(item.title)}
       >
         <div className="box-icon">
-          <i className={item.icon} />
+        <img
+  src={item.icon}
+  alt={item.title}
+  className="grid-icon"
+  style={{width: "30px", height: "30px"}}
+/>
+
         </div>
-        <h6>{item.title}</h6>
+        <h6 style={{color: "black"}}>{item.title}</h6>
       </div>
     ))}
 
@@ -230,31 +262,66 @@ useEffect(() => {
 
 
 
-        {/* RIGHT — 40% */}
+        
         <aside className="right-section">
           <div className="promo-card">
             <div className="circle">SSCE</div>
-            <h4>More from Edu Pro Solution</h4>
+            <h4>More from Edupro</h4>
             <p>
               Get practicing with our prep app for your WAEC/SSCE exam.
             </p>
-            <button className="primary-btn small">Download app</button>
+            <button className="primary-btn small" style={{backgroundColor: "#042954"}}>Download app</button>
           </div>
+<div className="report-card">
+  <h4>Latest test report</h4>
 
-          <div className="report-card">
-            <h4>Latest test report</h4>
-            <p>
-              You scored a total of <strong>30/100</strong> in Physics,
-              Chemistry & Mathematics
-            </p>
-            <button className="outline-btn">
-              View result history
-            </button>
-          </div>
+  {latestResult ? (
+    <>
+      <p>
+        You scored a total of{" "}
+        <strong>
+          {latestResult.score}/{latestResult.total}
+        </strong>{" "}
+        ({latestResult.percent}%) in{" "}
+        {latestResult.subjects.map((s) => s.subject).join(", ")}
+      </p>
+      <p className="subtitle">
+        Taken on {new Date(latestResult.takenAt).toLocaleString()}
+      </p>
+    </>
+  ) : (
+    <p>No test taken yet. Take a practice exam to see your report here.</p>
+  )}
+
+  <button className="outline-btn" onClick={() => navigate("/history")}>
+    View result history
+  </button>
+</div>
         </aside>
       </div>
     </main>
-    
+    {showNewsModal && (
+  <div
+    className="modal-overlay"
+    onClick={(e) => {
+      if (e.target.classList.contains("modal-overlay")) {
+        setShowNewsModal(false);
+      }
+    }}
+  >
+    <div className="modal-content">
+      <button
+        className="modal-close"
+        onClick={() => setShowNewsModal(false)}
+      >
+        ✕
+      </button>
+      <h3>📰 News</h3>
+      <p>Coming soon! Stay tuned for updates.</p>
+    </div>
+  </div>
+)}
+
   </div>
 );
 

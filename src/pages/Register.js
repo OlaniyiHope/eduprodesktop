@@ -113,7 +113,7 @@ const handleFormSubmit = async (values) => {
       <div className="register-topbar">
         <div className="topbar-left">
           <span className="back-arrow">←</span>
-          <span className="app-title">Edu Pro Solution Desktop</span>
+          <span className="app-title">Edupro Desktop</span>
         </div>
 
         <div className="auth-toggle">

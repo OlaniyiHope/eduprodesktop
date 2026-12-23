@@ -173,13 +173,13 @@ const Blog = () => {
                       />
                     </a>
                   </div>
-                  <p class="mb-25" style={{ color: "#042954" }}>
+                  <p class="mb-25" style={{ color: "#0366D6" }}>
                     Your solution to school management hurdles. It has
                     encompassing features that makes school administration
                     stress-free.
                   </p>
                   <div class="sasup-footer-widget-contact-4 mb-25">
-                    <a style={{ color: "#042954" }}>
+                    <a style={{ color: "#0366D6" }}>
                       <svg
                         width="19"
                         height="19"
@@ -210,7 +210,7 @@ const Blog = () => {
                       </svg>
                       +(234) 703 841 2640, +(234) 816 505 1826
                     </a>
-                    <a style={{ color: "#042954" }}>
+                    <a style={{ color: "#0366D6" }}>
                       <svg
                         width="20"
                         height="18"
@@ -254,7 +254,7 @@ const Blog = () => {
                       <span
                         class="__cf_email__"
                         data-cfemail="e088858c8c8fa09381939590ce838f8d"
-                        style={{ color: "#042954" }}
+                        style={{ color: "#0366D6" }}
                       >
                         info@edupro.com.ng
                       </span>
@@ -281,36 +281,36 @@ const Blog = () => {
                       class="footer-widget wow fadeInUp mb-30 mb-md-0"
                       data-wow-delay=".4s"
                     >
-                      <h5 style={{ color: "#042954" }}>Overview</h5>
+                      <h5 style={{ color: "#0366D6" }}>Overview</h5>
                       <ul>
                         <li></li>
                         <li>
-                          <a href="/" style={{ color: "#042954" }}>
+                          <a href="/" style={{ color: "#0366D6" }}>
                             Home
                           </a>
                         </li>
                         <li>
-                          <a href="/about" style={{ color: "#042954" }}>
+                          <a href="/about" style={{ color: "#0366D6" }}>
                             About
                           </a>
                         </li>
                         <li>
-                          <a href="/pricing" style={{ color: "#042954" }}>
+                          <a href="/pricing" style={{ color: "#0366D6" }}>
                             Pricing
                           </a>
                         </li>
                         <li>
-                          <a href="/services" style={{ color: "#042954" }}>
+                          <a href="/services" style={{ color: "#0366D6" }}>
                             Services
                           </a>
                         </li>
                         <li>
-                          <a href="/" style={{ color: "#042954" }}>
+                          <a href="/" style={{ color: "#0366D6" }}>
                             Team
                           </a>
                         </li>
                         <li>
-                          <a href="/contact" style={{ color: "#042954" }}>
+                          <a href="/contact" style={{ color: "#0366D6" }}>
                             Contact Us
                           </a>
                         </li>
@@ -322,21 +322,21 @@ const Blog = () => {
                     data-wow-delay=".6s"
                   >
                     <div class="footer-widget">
-                      <h5 style={{ color: "#042954" }}> Quick Links</h5>
+                      <h5 style={{ color: "#0366D6" }}> Quick Links</h5>
                       <ul>
                         <li></li>
                         <li>
-                          <a href="/" style={{ color: "#042954" }}>
+                          <a href="/" style={{ color: "#0366D6" }}>
                             Privacy policy
                           </a>
                         </li>
                         <li>
-                          <a href="/" style={{ color: "#042954" }}>
+                          <a href="/" style={{ color: "#0366D6" }}>
                             Terms
                           </a>
                         </li>
                         <li>
-                          <a href="/" style={{ color: "#042954" }}>
+                          <a href="/" style={{ color: "#0366D6" }}>
                             Help
                           </a>
                         </li>
@@ -347,7 +347,7 @@ const Blog = () => {
                     <div class="sasup-footer-widget-4 sasup-footer-widget-4-2 mb-40">
                       <h5
                         class="sasup-footer-widget-title-4"
-                        style={{ color: "#042954" }}
+                        style={{ color: "#0366D6" }}
                       >
                         Newsletter
                       </h5>

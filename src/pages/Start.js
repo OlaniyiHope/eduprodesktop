@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from "react";
 import AddUser from "./AddUser";
 import "./admin.css";
@@ -12,19 +13,31 @@ import {
   FaStickyNote
 } from "react-icons/fa";
 import useAuth from "../hooks/useAuth";
+import { buildResultRecord } from "../utils/performance";
+import { saveResult } from "../utils/resultsStore";
+
 const Start = () => {
   const [activeTab, setActiveTab] = useState("key");
   const [showModal, setShowModal] = useState(false);
   const navigate = useNavigate();
-const [showActivationModal, setShowActivationModal] = useState(false);
-const isActivated = localStorage.getItem("isActivated") === "true";
+  const [showActivationModal, setShowActivationModal] = useState(false);
+  const isActivated = localStorage.getItem("isActivated") === "true";
+  const FREE_QUESTION_LIMIT = 5;
+const [showCalculator, setShowCalculator] = useState(false);
+const [savedQuestions, setSavedQuestions] = useState([]);
+const [showSaved, setShowSaved] = useState(false);
 
   const [questions, setQuestions] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState({});
   const [examConfig, setExamConfig] = useState(null);
   const [activeSubject, setActiveSubject] = useState("");
-  const [questionsBySubject, setQuestionsBySubject] = useState({}); // ✅ top-level
+  const [questionsBySubject, setQuestionsBySubject] = useState({}); 
+const [showReport, setShowReport] = useState(false);
+const [reportText, setReportText] = useState("");
+
+  const { logout } = useAuth();
+  const [username, setUsername] = useState("");
 
   // Load exam config
   useEffect(() => {
@@ -32,13 +45,21 @@ const isActivated = localStorage.getItem("isActivated") === "true";
     if (stored) {
       const parsed = JSON.parse(stored);
       setExamConfig(parsed);
-
       const firstSubject = Object.keys(parsed.subjects)[0];
       setActiveSubject(firstSubject);
     }
   }, []);
 
-  // Fetch all subjects' questions
+  // Load username
+  useEffect(() => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      const user = JSON.parse(storedUser);
+      setUsername(user.username || user.fullname || "");
+    }
+  }, []);
+
+  // Fetch questions
   useEffect(() => {
     if (!examConfig) return;
 
@@ -63,187 +84,220 @@ const isActivated = localStorage.getItem("isActivated") === "true";
     });
   }, [examConfig]);
 
-  // Switch subject tab
-// const switchSubject = (subject) => {
-//   setActiveSubject(subject);
-//   setQuestions(questionsBySubject[subject] || []);
-//   setCurrentIndex(0);
-// };
-const switchSubject = (subject) => {
-  const answeredCount = getAnsweredCountForSubject(activeSubject);
-if (!isActivated && answeredCount >= 5) {
-  setShowActivationModal(true);
-  return;
-}
-
-
-  setActiveSubject(subject);
-  setQuestions(questionsBySubject[subject] || []);
-  setCurrentIndex(0);
-};
-
-
-const [username, setUsername] = useState("");
-useEffect(() => {
-  const storedUser = localStorage.getItem("user");
-  if (storedUser) {  
-    const user = JSON.parse(storedUser);
-    setUsername(user.username || user.fullname || "");
-  }
-}, []);
+  // Switch subject
+  const switchSubject = (subject) => {
+    setActiveSubject(subject);
+    setQuestions(questionsBySubject[subject] || []);
+    setCurrentIndex(0);
+  };
 
   // Current question
   const currentQuestion = questions[currentIndex];
 
-  // Answer selection
-  // const handleSelectOption = (key) => {
-  //   setAnswers((prev) => ({
-  //     ...prev,
-  //     [`${activeSubject}-${currentIndex}`]: key, // track per subject
-  //   }));
-  // };
+  // Handle option select
   const handleSelectOption = (key) => {
-  const answeredCount = getAnsweredCountForSubject(activeSubject);
+    const questionKey = `${activeSubject}-${currentIndex}`;
 
-  // already answered this question → allow change
-  const questionKey = `${activeSubject}-${currentIndex}`;
-  if (answers[questionKey]) {
+    // Block selection if not activated and beyond free limit
+    if (!isActivated && currentIndex >= FREE_QUESTION_LIMIT) {
+      setShowActivationModal(true);
+      return;
+    }
+
     setAnswers((prev) => ({
       ...prev,
-      [questionKey]: key,
+      [questionKey]: key
     }));
-    return;
-  }
-
-  // limit reached
-if (!isActivated && answeredCount >= 5) {
-  setShowActivationModal(true);
-  return;
-}
-
-
-  setAnswers((prev) => ({
-    ...prev,
-    [questionKey]: key,
-  }));
-};
-
+  };
 
   // Navigation
-  // const goNext = () => currentIndex < questions.length - 1 && setCurrentIndex(i => i + 1);
   const goNext = () => {
-  const answeredCount = getAnsweredCountForSubject(activeSubject);
+    if (!isActivated && currentIndex >= FREE_QUESTION_LIMIT - 1) {
+      setShowActivationModal(true);
+      return;
+    }
 
-if (!isActivated && answeredCount >= 5) {
-  setShowActivationModal(true);
-  return;
-}
+    if (currentIndex < questions.length - 1) {
+      setCurrentIndex((i) => i + 1);
+    }
+  };
 
-
-  if (currentIndex < questions.length - 1) {
-    setCurrentIndex((i) => i + 1);
-  }
-};
-
-  const goPrev = () => currentIndex > 0 && setCurrentIndex(i => i - 1);
+  const goPrev = () => {
+    if (currentIndex > 0) setCurrentIndex((i) => i - 1);
+  };
 
   // Submit
-  const handleSubmit = () => {
-    // Flatten all subjects questions
-    const allQuestions = Object.keys(questionsBySubject)
-      .map(sub => questionsBySubject[sub].map((q, i) => ({
-  ...q,
-  subject: sub,
-  localIndex: i,
-  key: `${sub}-${i}`
-}))    
-    )
-      .flat();
+  // const handleSubmit = () => {
+  //   const allQuestions = Object.keys(questionsBySubject)
+  //     .map((sub) =>
+  //       questionsBySubject[sub].map((q, i) => ({
+  //         ...q,
+  //         subject: sub,
+  //         localIndex: i,
+  //         key: `${sub}-${i}`
+  //       }))
+  //     )
+  //     .flat();
 
-    // let correct = 0;
-    // allQuestions.forEach((q) => {
-    //   const userAnswer = answers[q.globalIndex];
-    //   const correctAnswer = q.Answer?.replace(/<[^>]+>/g, "");
-    //   if (userAnswer === correctAnswer) correct++;
-    // });
-//     let correctAnswers = 0;
+  //   let correctAnswers = 0;
 
-// questions.forEach((q) => {
-//   const userAnswer = answers[q.key];
-//   const correctAnswer = q.Answer?.replace(/<[^>]*>/g, "").trim();
+  //   allQuestions.forEach((q) => {
+  //     const userAnswer = answers[`${q.subject}-${q.localIndex}`];
+  //     const correctAnswer = q.Answer?.replace(/<[^>]*>/g, "").trim();
 
-//   if (userAnswer && userAnswer === correctAnswer) {
-//     correctAnswers++;
+  //     if (userAnswer && userAnswer === correctAnswer) correctAnswers++;
+  //   });
+
+  //   navigate("/performance-history", {
+  //     state: {
+  //       questions: allQuestions,
+  //       answers
+  //     }
+  //   });
+  // };
+// const handleSubmit = () => {
+//   const allQuestions = Object.keys(questionsBySubject)
+//     .map((sub) =>
+//       questionsBySubject[sub].map((q, i) => ({
+//         ...q,
+//         subject: sub,
+//         localIndex: i,
+//         key: `${sub}-${i}`
+//       }))
+//     )
+//     .flat();
+
+//   let correctAnswers = 0;
+
+//   allQuestions.forEach((q) => {
+//     const userAnswer = answers[`${q.subject}-${q.localIndex}`];
+//     const correctAnswer = q.Answer?.replace(/<[^>]*>/g, "").trim();
+
+//     if (userAnswer && userAnswer === correctAnswer) correctAnswers++;
+//   });
+
+//   // Grab active profile and exam ID
+//   const activeProfileId = localStorage.getItem("activeProfileId");
+//   const examId = localStorage.getItem("activeExamId"); // or wherever you store exam ID
+
+//   if (activeProfileId && examId) {
+//     // Save exam result
+//     window.api.saveExamResult({
+//       profileId: parseInt(activeProfileId),
+//       examId: parseInt(examId),
+//       score: correctAnswers
+//     });
 //   }
-// });
+
+//   // Navigate to performance history
+//   navigate("/performance-history", {
+//     state: {
+//       questions: allQuestions,
+//       answers
+//     }
+//   });
+// };
 
 
-//     const total = allQuestions.length;
-//     const scoredMarks = correct * 2;
-//     const totalMarks = total * 2;
-//     const scorePercent = Math.round((scoredMarks / totalMarks) * 100);
-let correctAnswers = 0;
+const handleSubmit = async () => {
+  const profileId = parseInt(localStorage.getItem("activeProfileId"), 10);
+  const examId = parseInt(localStorage.getItem("activeExamId"), 10);
 
-allQuestions.forEach((q) => {
-  const userAnswer = answers[`${q.subject}-${q.localIndex}`];
-  const correctAnswer = q.Answer?.replace(/<[^>]*>/g, "").trim();
+  const record = buildResultRecord({ examId, profileId, questionsBySubject, answers });
 
-  if (userAnswer && userAnswer === correctAnswer) {
-    correctAnswers++;
+  try {
+    await saveResult(record);
+  } catch (err) {
+    console.error("Could not save exam result:", err);
   }
-});
 
-const total = allQuestions.length;
-const scoredMarks = correctAnswers * 2;
-const totalMarks = total * 2;
-const scorePercent = Math.round((scoredMarks / totalMarks) * 100);
+  const allQuestions = Object.keys(questionsBySubject)
+    .map((sub) =>
+      questionsBySubject[sub].map((q, i) => ({
+        ...q,
+        subject: sub,
+        localIndex: i,
+        key: `${sub}-${i}`
+      }))
+    )
+    .flat();
 
-
-    // navigate("/performance-history", {
-    //   state: {
-    //     totalQuestions: total,
-    //     correctAnswers: correct,
-    //     scorePercent,
-    //     answers,
-    //     questions: allQuestions,
-    //   },
-    // });
-    navigate("/performance-history", {
-  state: {
-    questions: allQuestions,
-    answers
-  },
-});
-
-  };
-  const getAnsweredCountForSubject = (subject) => {
-  return Object.keys(answers).filter(
-    (key) => key.startsWith(`${subject}-`)
-  ).length;
+  navigate("/performance-history", {
+    state: { questions: allQuestions, answers }
+  });
 };
- const { logout } = useAuth()
-   const handleLogout = () => {
+  const handleLogout = () => {
     logout();
     navigate("/login");
   };
 
+//   const handleSaveQuestion = () => {
+//   if (!currentQuestion) return;
+
+//   const key = `${activeSubject}-${currentIndex}`;
+
+//   // avoid duplicates
+//   if (savedQuestions.find((q) => q.key === key)) return;
+
+//   setSavedQuestions((prev) => [
+//     ...prev,
+//     {
+//       ...currentQuestion,
+//       key,
+//       subject: activeSubject,
+//       index: currentIndex
+//     }
+//   ]);
+// };
+
+
+const handleSaveQuestion = () => {
+  if (!currentQuestion) return;
+
+  const key = `${activeSubject}-${currentIndex}`;
+  if (savedQuestions.find((q) => q.key === key)) return;
+
+  const newQuestion = {
+    ...currentQuestion,
+    key,
+    subject: activeSubject,
+    index: currentIndex
+  };
+
+  const updated = [...savedQuestions, newQuestion];
+  setSavedQuestions(updated);
+
+  // 👇 persist to localStorage so SavedQuestions page can read it
+  localStorage.setItem("savedQuestions", JSON.stringify(updated));
+};
+const [calcValue, setCalcValue] = useState("");
+
+const handleCalc = (val) => {
+  if (val === "=") {
+    try {
+      setCalcValue(eval(calcValue).toString());
+    } catch {
+      setCalcValue("Error");
+    }
+    return;
+  }
+
+  setCalcValue((prev) => prev + val);
+};
+
   return (
-   <div className="dashboard exam-dashboard">
-      {/* LEFT EXAM SIDEBAR */}
+    <div className="dashboard exam-dashboard">
+      {/* LEFT SIDEBAR */}
       <aside className="exam-sidebar">
         <div className="user-box">
           <span className="label">Current user</span>
           <div className="user-info">
-            <img
-              src="https://i.pravatar.cc/40"
-              alt="user"
-              className="user-avatar"
-            />
-             <span> {username || "User"}</span>
+            <img alt="user" className="user-avatar" />
+            <span>{username || "User"}</span>
           </div>
-            <button className="logout-btn" onClick={handleLogout}>
-                 <FaSignOutAlt /> Log out
-               </button>
+          <button className="logout-btn" onClick={handleLogout}>
+            <FaSignOutAlt /> Log out
+          </button>
         </div>
 
         <div className="timer-box">
@@ -252,134 +306,256 @@ const scorePercent = Math.round((scoredMarks / totalMarks) * 100);
         </div>
 
         <div className="tools">
-          <button>＋ Save Question</button>
-          <button>🧮 Calculator</button>
-          <button>⚠️ Report Error</button>
+        <button onClick={handleSaveQuestion}>＋ Save Question</button>
+<button onClick={() => setShowSaved(true)}>
+  📌 Saved ({savedQuestions.length})
+</button>
+
+       <button onClick={() => setShowCalculator(true)}>🧮 Calculator</button>
+
+         <button onClick={() => setShowReport(true)}>⚠️ Report Error</button>
+
         </div>
 
-       <button className="submit-test-btn" onClick={handleSubmit}>
-        Submit test
-      </button>
+        <button className="submit-test-btn" onClick={handleSubmit}>
+          Submit test
+        </button>
       </aside>
 
       {/* MAIN CONTENT */}
       <main className="exam-main exam-content">
         {/* SUBJECT TABS */}
         <div className="exam-tabs">
-        <div className="exam-tabs">
-{examConfig &&
-  Object.keys(examConfig.subjects).map((subject) => (
-    <button
-      key={subject}
-      className={`exam-tab ${subject === activeSubject ? "active" : ""}`}
-      onClick={() => switchSubject(subject)}
-    >
-      {subject}
-    </button>
-))}
-
-</div>
-
+          {examConfig &&
+            Object.keys(examConfig.subjects).map((subject) => (
+              <button
+                key={subject}
+                className={`exam-tab ${subject === activeSubject ? "active" : ""}`}
+                onClick={() => switchSubject(subject)}
+              >
+                {subject}
+              </button>
+            ))}
         </div>
-{/* QUESTION PANEL */}
-<section className="question-panel">
-  <p className="question-count">
-    Question {currentIndex + 1} of {questions.length}
-  </p>
 
-  {/* QUESTION */}
-  <div
-    className="question-box"
-    dangerouslySetInnerHTML={{
-      __html: currentQuestion?.Question || "",
-    }}
-  />
+        {/* QUESTION PANEL */}
+        <section className="question-panel">
+          <p className="question-count">
+            Question {currentIndex + 1} of {questions.length}
+          </p>
 
-  {/* OPTIONS */}
+          <div
+            className="question-box"
+            dangerouslySetInnerHTML={{ __html: currentQuestion?.Question || "" }}
+          />
 
- <div className="options">
-  {currentQuestion?.Options?.map((opt) => (
-    <label key={opt.Key} className="option">
-      <input
-        type="radio"
-        name={`question-${currentIndex}`}
-        checked={answers[`${activeSubject}-${currentIndex}`] === opt.Key}
-        onChange={() => handleSelectOption(opt.Key)}
-      />
-      <span dangerouslySetInnerHTML={{ __html: opt.Value }} />
-    </label>
-  ))}
+          {/* OPTIONS */}
+          <div className="options">
+            {currentQuestion?.Options?.map((opt) => (
+              <label key={opt.Key} className="option">
+                <input
+                  type="radio"
+                  name={`question-${currentIndex}`}
+                  checked={answers[`${activeSubject}-${currentIndex}`] === opt.Key}
+                  onChange={() => handleSelectOption(opt.Key)}
+                />
+                <span dangerouslySetInnerHTML={{ __html: opt.Value }} />
+              </label>
+            ))}
+          </div>
+
+          {/* NAVIGATION */}
+          <div className="question-nav">
+            <button className="nav-btn" onClick={goPrev} disabled={currentIndex === 0}>
+              ← Previous
+            </button>
+            <button
+              className="nav-btn primary"
+              onClick={goNext}
+              disabled={currentIndex === questions.length - 1}
+            >
+              Next →
+            </button>
+          </div>
+
+          {/* QUESTION GRID */}
+     {/* QUESTION GRID */}
+<div className="question-grid">
+  {questions.map((_, i) => {
+    const locked = !isActivated && i >= FREE_QUESTION_LIMIT;
+
+    return (
+      <button
+        key={i}
+        className={`grid-btn ${
+          i === currentIndex ? "active" : ""
+        } ${answers[`${activeSubject}-${i}`] ? "answered" : ""} ${
+          locked ? "locked" : ""
+        }`}
+        onClick={() => {
+          if (locked) {
+            setShowActivationModal(true); // show modal for locked questions
+          } else {
+            setCurrentIndex(i); // switch question if not locked
+          }
+        }}
+      >
+        {i + 1}
+      </button>
+    );
+  })}
 </div>
 
-
-  {/* NAVIGATION */}
-  <div className="question-nav">
-    <button
-      className="nav-btn"
-      onClick={goPrev}
-      disabled={currentIndex === 0}
-    >
-      ← Previous
-    </button>
-
-    <button
-      className="nav-btn primary"
-      onClick={goNext}
-      disabled={currentIndex === questions.length - 1}
-    >
-      Next →
-    </button>
-  </div>
-
-  {/* QUESTION GRID */}
- 
-    <div className="question-grid">
-  {questions.map((_, i) => (
-    <button
-      key={i}
-      className={`grid-btn ${
-        i === currentIndex
-          ? "active"
-          : answers[`${activeSubject}-${i}`]
-          ? "answered"
-          : ""
-      }`}
-      onClick={() => setCurrentIndex(i)}
-    >
-      {i + 1}
-    </button>
-  ))}
-</div>
-
- 
-</section>
-
+        </section>
       </main>
 
+      {/* ACTIVATION MODAL */}
       {showActivationModal && (
-  <div className="activation-modal-overlay">
-    <div className="activation-modal">
-      <h2>Activation Required</h2>
-      <p>
-        You have answered the free limit of 5 questions for this subject.
-        Activate the app to continue practicing.
-      </p>
+        <div className="activation-modal-overlay">
+          <div className="activation-modal">
+            <h2>Activation Required</h2>
+            <p>
+              You have reached the free limit of 5 questions for this subject.
+              Activate the app to continue practicing.
+            </p>
 
-      <div className="modal-actions">
-        <button
-          className="cancel-btn"
-          onClick={() => setShowActivationModal(false)}
-        >
-          Cancel
-        </button>
+            <div className="modal-actions">
+              <button className="cancel-btn" onClick={() => setShowActivationModal(false)}>
+                Cancel
+              </button>
+              <button className="activate-btn" onClick={() => navigate("/activate")}>
+                Activate
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {showCalculator && (
+  <div className="modal-overlay">
+    <div className="calculator-card">
+      <button
+        className="modal-close"
+        onClick={() => setShowCalculator(false)}
+      >
+        ✕
+      </button>
 
-        <button
-          className="activate-btn"
-          onClick={() => navigate("/activate")}
-        >
-          Activate
+      <input
+        className="calc-display"
+        value={calcValue}
+        readOnly
+      />
+
+      <div className="calc-grid">
+        {["7","8","9","/",
+          "4","5","6","*",
+          "1","2","3","-",
+          "0",".","=","+"].map((btn) => (
+          <button
+            key={btn}
+            onClick={() => handleCalc(btn)}
+          >
+            {btn}
+          </button>
+        ))}
+
+        <button className="clear-btn" onClick={() => setCalcValue("")}>
+          C
         </button>
       </div>
+    </div>
+  </div>
+)}
+{showSaved && (
+  <div className="modal-overlay">
+    <div className="saved-card">
+      <button className="modal-close" onClick={() => setShowSaved(false)}>
+        ✕
+      </button>
+
+      <h3>Saved Questions</h3>
+
+      {savedQuestions.length === 0 && (
+        <p>No saved questions yet.</p>
+      )}
+
+     {savedQuestions.map((q, i) => (
+  <div
+    key={i}
+    className="saved-item"
+    onClick={() => {
+      setActiveSubject(q.subject);
+      setQuestions(questionsBySubject[q.subject]);
+      setCurrentIndex(q.index);
+      setShowSaved(false);
+    }}
+  >
+    <strong>{q.subject} — Q{q.index + 1}</strong>
+
+    <div
+      className="saved-question-text"
+      dangerouslySetInnerHTML={{
+        __html: q.Question || q.question || ""
+      }}
+    />
+  </div>
+))}
+
+    </div>
+  </div>
+)}
+{showReport && (
+  <div className="modal-overlay">
+    <div className="report-card">
+      <button className="modal-close" onClick={() => setShowReport(false)}>
+        ✕
+      </button>
+
+      <h3>Report Question Error</h3>
+
+      <div className="report-question">
+        <strong>
+          {activeSubject} — Question {currentIndex + 1}
+        </strong>
+
+        <div
+          className="report-question-text"
+          dangerouslySetInnerHTML={{
+            __html: currentQuestion?.Question || ""
+          }}
+        />
+      </div>
+
+      <textarea
+        placeholder="Describe the problem (wrong answer, typo, unclear question...)"
+        value={reportText}
+        onChange={(e) => setReportText(e.target.value)}
+      />
+
+      <button
+        className="submit-report-btn"
+        onClick={() => {
+          if (!reportText.trim()) return;
+
+          const reports =
+            JSON.parse(localStorage.getItem("reports") || "[]");
+
+          reports.push({
+            subject: activeSubject,
+            index: currentIndex,
+            question: currentQuestion?.Question,
+            message: reportText,
+            time: new Date().toISOString()
+          });
+
+          localStorage.setItem("reports", JSON.stringify(reports));
+
+          setReportText("");
+          setShowReport(false);
+        }}
+      >
+        Submit Report
+      </button>
     </div>
   </div>
 )}

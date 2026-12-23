@@ -16,8 +16,8 @@ export default function TransferScreen() {
         How to pay
       </ThemedText>
       <ThemedText>{`Deposit or Transfer N 3,000 to  \n\nBank Name: First Bank of Nigeria \nAccount Number: 2034426960
-        \nAccount Name: EdSofta Limited \nAccount Type: Current Account\n\n   Or \n\nBank Name: Guaranty Trust Bank \nAccount Number: 0490463960
-        \nAccount Name: EdSofta Limited \nAccount Type: Current Account`}</ThemedText>
+        \nAccount Name: Edupro Limited \nAccount Type: Current Account\n\n   Or \n\nBank Name: Guaranty Trust Bank \nAccount Number: 0490463960
+        \nAccount Name: Edupro Limited \nAccount Type: Current Account`}</ThemedText>
 
       <ThemedText className="mt-10" type="subtitle">
         After payment

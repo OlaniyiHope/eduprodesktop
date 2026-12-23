@@ -11,6 +11,7 @@ import Download from "./pages/Download";
 import Exam from "./pages/Exam";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
+import ContentUpdate from "./pages/ContentUpdate";
 import Practice from "./pages/Practice";
 import PracticeExam from "./pages/PracticeExam";
 import Pricing from "./pages/Pricing";
@@ -31,6 +32,14 @@ import Start from "./pages/Start";
 import PerHistory from "./pages/PerHistory";
 import StudyMat from "./pages/StudyMat";
 import { AuthContext } from "./contexts/AuthContext";
+import Note from "./pages/Note";
+import Settings from "./pages/Settings";
+import ManageUser from "./pages/ManageUser";
+import Year from "./pages/Year";
+import SavedQuestions from "./pages/SavedQuestion";
+import Learning from "./pages/Learning";
+
+
 
 
 const App = () => {
@@ -47,11 +56,15 @@ const App = () => {
 
           <Route path="/recommendation" element={<Recommend />} />
           <Route path="/ask" element={<Ask />} />
+          <Route path="/saved-questions" element={<SavedQuestions />} />
 
         
          
           <Route path="/study" element={<Study />} />
+          <Route path="/recommendations" element={<Learning />} />
           <Route path="/practice-exam" element={<PracticeExam />} />
+          <Route path="/note" element={<Note />} />
+    <Route path="/settings" element={<Settings />} />
           <Route path="/practice" element={<Practice />} />
           <Route path="/study-material" element={<StudyMat />} />
           <Route path="/dashboards" element={<AdminDashboard />} />
@@ -66,9 +79,12 @@ const App = () => {
           <Route path="/activate" element={<Activate />} />
           <Route path="/payment" element={<Payment />} />
           <Route path="/topic" element={<Topic />} />
+            <Route path="/year" element={<Year />} />
+            <Route path="/manage-user" element={<ManageUser />} />
           <Route path="/about" element={<About />} />
           <Route path="/service" element={<Services />} />
           <Route path="/download" element={<Download />} />
+          <Route path="/content-update" element={<ContentUpdate />} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/start-exam" element={<Exam />} />

@@ -9,7 +9,7 @@ const Home = () => {
         <h1 className="hero-title">Welcome to Edu Pro Solution</h1>
 
         <p className="hero-text">
-          Edu Pro Solution provides the best way to prepare for your exam with materials
+          edupro provides the best way to prepare for your exam with materials
           you need readily available
         </p>
 

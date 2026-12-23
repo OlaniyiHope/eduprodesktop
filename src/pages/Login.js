@@ -31,8 +31,8 @@ const Login = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const { login } = useAuth();
-const { loginUser } = useContext(AuthContext); // 👈 ADD THIS
+//   const { login } = useAuth();
+// const { loginUser } = useContext(AuthContext); // 👈 ADD THIS
 
   const apiUrl = process.env.REACT_APP_API_URL;
   // const handleFormSubmit = async (values) => {
@@ -61,18 +61,33 @@ const { loginUser } = useContext(AuthContext); // 👈 ADD THIS
 //     setLoading(false);
 //   }
 // };
+// const handleFormSubmit = async (values) => {
+//   setLoading(true);
+//   try {
+//     const loggedInUser = await login(values.email, values.password);
+
+//     // ✅ update context state
+//     loginUser(loggedInUser);
+
+//     toast.success("Login successful!");
+//     navigate("/dashboard");
+//   } catch (e) {
+//     toast.error("An error occurred during login.");
+//     setLoading(false);
+//   }
+// };
+const { login } = useAuth(); // Electron login
+const { loginUser } = useContext(AuthContext); // React state
+
 const handleFormSubmit = async (values) => {
   setLoading(true);
   try {
-    const loggedInUser = await login(values.email, values.password);
-
-    // ✅ update context state
-    loginUser(loggedInUser);
-
+    const loggedInUser = await login(values.email, values.password); // Electron
+    loginUser(loggedInUser); // Update AuthContext state
     toast.success("Login successful!");
     navigate("/dashboard");
   } catch (e) {
-    toast.error("An error occurred during login.");
+    toast.error(e.message || "Login failed");
     setLoading(false);
   }
 };
@@ -86,8 +101,9 @@ const handleFormSubmit = async (values) => {
        {/* TOP BAR */}
        <div className="register-topbar">
          <div className="topbar-left">
-           <span className="back-arrow">←</span>
-           <span className="app-title">Edu Pro Solution Desktop</span>
+<span className="back-arrow" onClick={() => navigate("/")}>←</span>
+
+           <span className="app-title">Edupro Desktop</span>
          </div>
  
          <div className="auth-toggle">
@@ -97,16 +113,13 @@ const handleFormSubmit = async (values) => {
        </div>
  
        {/* MAIN CONTENT */}
-       <div className="register-content">
+       <div className="login-content">
  
          {/* LEFT TEXT */}
-         <div className="register-left">
-           <h1>Welcome Back</h1>
-           <p>Sign in to your account below</p>
-         </div>
- 
-         {/* RIGHT FORM */}
-         <div className="register-right">
+   <div className="login-card">
+  <h1 className="login-title">Welcome back</h1>
+  <p className="login-subtitle">Sign in to your account below.</p>
+
            <Formik
              initialValues={initialValues}
              validationSchema={validationSchema}
@@ -120,7 +133,7 @@ const handleFormSubmit = async (values) => {
                handleBlur,
                handleSubmit,
              }) => (
-               <form onSubmit={handleSubmit} className="register-form">
+               <form onSubmit={handleSubmit} className="register-form2">
  
         
  
@@ -141,6 +154,17 @@ const handleFormSubmit = async (values) => {
  
           
  
+{/* <div className="user-chip">
+  <div className="user-left">
+    <div className="user-avatar">👤</div>
+    <div>
+      <div className="user-name">Boluwatife</div>
+      <div className="user-role">Admin</div>
+    </div>
+  </div>
+
+  <span className="remove-user">✕</span>
+</div> */}
 
      <div className="form-group password-group">
   <label>Password</label>
@@ -161,7 +185,7 @@ const handleFormSubmit = async (values) => {
   </div>
 </div>
                
-                 <div className="submit-row">
+                 <div className="submit2-row" >
                    <button type="submit" disabled={loading}>
                      {loading ? "Submitting..." : "Submit"}
                    </button>

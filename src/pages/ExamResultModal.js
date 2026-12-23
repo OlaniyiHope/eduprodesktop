@@ -87,7 +87,7 @@ const ExamResultModal = ({
             {/* Score Box */}
             <div
               style={{
-                backgroundColor: "#042954",
+                backgroundColor: "#0366D6",
                 color: "white",
                 padding: "3rem",
                 borderRadius: "10px",

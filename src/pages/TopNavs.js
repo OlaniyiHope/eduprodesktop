@@ -1,15 +1,6 @@
 import React, { useState } from "react";
-import {
-  FiBell,
-  FiSettings,
-  FiSearch,
-  FiLightbulb,
-  FiEdit,
-  FiClock,
-  FiFlag,
-} from "react-icons/fi";
+
 import "./TopNavs.css";
-import { BsLightbulb } from "react-icons/bs";
 import { FaSearch } from "react-icons/fa";
 import { FiXCircle } from "react-icons/fi";
 import { FiHome, FiUser } from "react-icons/fi";

@@ -5,18 +5,28 @@ import {
   FaPlay,
   FaPause,
   FaStop,
+  FaArrowLeft,
   FaHeadphones,
+  FaMicrophone
 } from "react-icons/fa";
 import "./admin.css";
+import { FaBookOpen } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+// OR
+import { FaBookOpenReader } from "react-icons/fa6";
 
 const StudyMat = () => {
   const [subjects, setSubjects] = useState([]);
   const [subject, setSubject] = useState("");
   const [topics, setTopics] = useState([]);
   const [activeTopic, setActiveTopic] = useState("");
+    const navigate = useNavigate();
   const [content, setContent] = useState("");
-  const [playing, setPlaying] = useState(false);
+  const [showActivationModal, setShowActivationModal] = useState(false);
 
+    const isActivated = localStorage.getItem("isActivated") === "true";
+  const [playing, setPlaying] = useState(false);
+const [open, setOpen] = useState(false);
   /* =======================
      LOAD STUDY SUBJECTS
   ======================= */
@@ -32,8 +42,29 @@ const StudyMat = () => {
     window.api.getStudySubjects()
       .then((data) => {
         console.log("✅ Study subjects loaded:", data);
+        // setSubjects(data);
+        // if (data.length) setSubject(data[0]);
         setSubjects(data);
-        if (data.length) setSubject(data[0]);
+
+if (!data.length) return;
+
+// If user is NOT activated → force English as default
+if (!isActivated) {
+  const english = data.find(
+    (s) => s.toLowerCase() === "english"
+  );
+
+  if (english) {
+    setSubject(english);
+  } else {
+    // fallback just in case English doesn't exist
+    setSubject(data[0]);
+  }
+} else {
+  // Activated users → normal behavior
+  setSubject(data[0]);
+}
+
       })
       .catch((err) => {
         console.error("❌ Failed to load study subjects:", err);
@@ -91,35 +122,95 @@ const StudyMat = () => {
     <div className="study-layout">
       {/* LEFT */}
       <aside className="study-sidebar">
-        <div className="subject-dropdown">
-          <select
-            value={subject}
-            onChange={(e) => setSubject(e.target.value)}
-          >
-            {subjects.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-          <FaChevronDown />
-        </div>
+          <button
+      className="back-arrow-btn"
+      onClick={() => navigate("/")}
+      title="Go back"
+    >
+      <FaArrowLeft />
+    </button>
+<div className="subject-row">
+  {/* SUBJECT DROPDOWN */}
+  <div className="subject-wrapper">
+    <button
+      className="subject-button"
+      onClick={() => setOpen(!open)}
+    >
+      <span>{subject}</span>
+      <FaChevronDown className={`chevron ${open ? "rotate" : ""}`} />
+    </button>
 
-        <div className="topic-list">
-          {topics.map((file) => (
-            <div
-              key={file}
-              className={`topic-item ${
-                activeTopic === file ? "active" : ""
-              }`}
-              onClick={() => setActiveTopic(file)}
-            >
-              <FaBook />
-              <div>
-                <strong>{file}</strong>
-                <small>Study material</small>
-              </div>
-            </div>
-          ))}
-        </div>
+    {open && (
+      <div className="subject-menu">
+        {subjects.map((s) => (
+          <div
+            key={s}
+            className={`subject-item ${s === subject ? "active" : ""}`}
+            // onClick={() => {
+            //   setSubject(s);
+            //   setOpen(false);
+            // }}
+            onClick={() => {
+  // If not activated and subject is NOT English
+  if (!isActivated && s.toLowerCase() !== "english") {
+    setShowActivationModal(true);
+    setOpen(false);
+    return;
+  }
+
+  // Otherwise allow
+  setSubject(s);
+  setOpen(false);
+}}
+
+          >
+            {s}
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+
+  {/* MIC BUTTON — SIBLING, NOT CHILD */}
+  <button
+    className="audio-btn"
+    title="Listen to material"
+    onClick={() => console.log("Play audio for", subject)}
+  >
+    <FaMicrophone />
+  </button>
+</div>
+
+<div className="topic-list">
+  {topics.map((file) => (
+    <div
+      key={file}
+      className={`topic-item ${
+        activeTopic === file ? "active" : ""
+      }`}
+      // onClick={() => setActiveTopic(file)}
+      onClick={() => {
+  if (!isActivated && subject.toLowerCase() !== "english") {
+    setShowActivationModal(true);
+    return;
+  }
+
+  setActiveTopic(file);
+}}
+
+    >
+      {/* ICON CONTAINER */}
+      <div className="topic-icon">
+        <FaBookOpen />
+      </div>
+
+      <div className="topic-text">
+        <strong>{file}</strong>
+      </div>
+    </div>
+  ))}
+</div>
+
       </aside>
 
       {/* MAIN */}
@@ -153,6 +244,35 @@ const StudyMat = () => {
             <FaStop />
           </button>
         </div>
+        {showActivationModal && (
+  <div className="activation-modal-overlay">
+    <div className="activation-modal">
+      <h2>Activation Required</h2>
+      <p>
+        This subject is locked.
+        <br />
+        Activate the app to access all study materials.
+      </p>
+
+      <div className="modal-actions">
+        <button
+          className="cancel-btn"
+          onClick={() => setShowActivationModal(false)}
+        >
+          Cancel
+        </button>
+
+        <button
+          className="activate-btn"
+          onClick={() => navigate("/activate")}
+        >
+          Activate
+        </button>
+      </div>
+    </div>
+  </div>
+)}
+
       </main>
     </div>
   );

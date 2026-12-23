@@ -3,19 +3,11 @@ import {
   FiUser,
   FiBell,
   FiSettings,
-  FiHome,
-  FiSearch,
-  FiLightbulb,
-  FiEdit,
-  FiClock,
-  FiFlag,
+  FiHome
 } from "react-icons/fi";
 import { AiOutlineBarChart } from "react-icons/ai";
 import { FaQuestionCircle } from "react-icons/fa";
 import "./TopNav.css";
-import { BsLightbulb } from "react-icons/bs";
-import { FaSearch } from "react-icons/fa";
-import { FiXCircle } from "react-icons/fi";
 import lg from "./edu.PNG";
 import { FaClipboardList } from "react-icons/fa";
 import {
