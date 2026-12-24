@@ -42,44 +42,53 @@ const [phoneNumber, setPhoneNumber] = useState("");
 //     alert("Activation failed: " + err.message);
 //   }
 // };
-const activate = async () => {
-  if (!license.trim()) {
-    toast.error("Enter activation key");
-    return;
-  }
-
-  try {
-    const res = await window.api.activateApp(license);
-
-    console.log("[Activate] response:", res);
-
-    if (res?.status === true) {
-      localStorage.setItem("isActivated", "true");
-      localStorage.setItem("activationKey", res.key);
-// Extract Product Key from sms
-let productKey = "";
-
-if (res.sms) {
-  const match = res.sms.match(/Product Key:([A-Z0-9\-]+)/i);
-  if (match) {
-    productKey = match[1];
-    localStorage.setItem("productKey", productKey);
-  }
-}
-
-      toast.success("Activation successful 🎉");
-
-      setTimeout(() => {
-        navigate("/dashboard");
-      }, 1200);
-    } else {
-      toast.error(res?.message || "Activation failed");
-    }
-  } catch (err) {
-    console.error(err);
-    toast.error("Activation failed. Try again.");
-  }
+const onActivated = (res) => {
+  localStorage.setItem("isActivated", "true");
+  localStorage.setItem("activationKey", res.activationKey || "");
+  toast.success("Activation successful 🎉");
+  setTimeout(() => navigate("/dashboard"), 1200);
 };
+// const activate = async () => {
+//   if (!license.trim()) {
+//     toast.error("Enter activation key");
+//     return;
+//   }
+
+//   try {
+//     const res = await window.api.activateApp(license);
+
+//     console.log("[Activate] response:", res);
+
+//     if (res?.status === true) {
+//       localStorage.setItem("isActivated", "true");
+//       localStorage.setItem("activationKey", res.key);
+
+
+      
+// // Extract Product Key from sms
+// let productKey = "";
+
+// if (res.sms) {
+//   const match = res.sms.match(/Product Key:([A-Z0-9\-]+)/i);
+//   if (match) {
+//     productKey = match[1];
+//     localStorage.setItem("productKey", productKey);
+//   }
+// }
+
+//       toast.success("Activation successful 🎉");
+
+//       setTimeout(() => {
+//         navigate("/dashboard");
+//       }, 1200);
+//     } else {
+//       toast.error(res?.message || "Activation failed");
+//     }
+//   } catch (err) {
+//     console.error(err);
+//     toast.error("Activation failed. Try again.");
+//   }
+// };
 
 // const activateWithPin = async () => {
 //   if (!pin.trim() || !phoneNumber.trim()) return alert("PIN and phone number required");
@@ -98,6 +107,65 @@ if (res.sms) {
 //     alert("Activation failed: " + err.message);
 //   }
 // };
+// const activateWithPin = async () => {
+//   if (!pin.trim() || !phoneNumber.trim()) {
+//     toast.error("PIN and phone number required");
+//     return;
+//   }
+
+//   try {
+//     const res = await window.api.activateWithPin({ pin, phoneNumber });
+
+//     console.log("[ActivateWithPin] response:", res);
+
+//     if (res?.status === true) {
+//       localStorage.setItem("isActivated", "true");
+//       localStorage.setItem("activationKey", res.key);
+// // Extract Product Key from sms
+// let productKey = "";
+
+// if (res.sms) {
+//   const match = res.sms.match(/Product Key:([A-Z0-9\-]+)/i);
+//   if (match) {
+//     productKey = match[1];
+//     localStorage.setItem("productKey", productKey);
+//   }
+// }
+
+//       toast.success("Activation successful 🎉");
+
+//       setTimeout(() => {
+//         navigate("/dashboard");
+//       }, 1200);
+//     } else {
+//       toast.error(res?.message || "Invalid PIN");
+//     }
+//   } catch (err) {
+//     console.error(err);
+//     toast.error("Activation failed. Try again.");
+//   }
+// };
+const activate = async () => {
+  if (!license.trim()) {
+    toast.error("Enter activation key");
+    return;
+  }
+
+  try {
+    const res = await window.api.activateApp(license.trim());
+    console.log("[Activate] response:", res);
+
+    if (res?.status === true) {
+      onActivated(res);
+    } else {
+      toast.error(res?.message || "Activation failed");
+    }
+  } catch (err) {
+    console.error(err);
+    toast.error("Activation failed. Try again.");
+  }
+};
+
 const activateWithPin = async () => {
   if (!pin.trim() || !phoneNumber.trim()) {
     toast.error("PIN and phone number required");
@@ -105,29 +173,14 @@ const activateWithPin = async () => {
   }
 
   try {
-    const res = await window.api.activateWithPin({ pin, phoneNumber });
-
+    const res = await window.api.activateWithPin({
+      pin: pin.trim(),
+      phoneNumber: phoneNumber.trim(),
+    });
     console.log("[ActivateWithPin] response:", res);
 
     if (res?.status === true) {
-      localStorage.setItem("isActivated", "true");
-      localStorage.setItem("activationKey", res.key);
-// Extract Product Key from sms
-let productKey = "";
-
-if (res.sms) {
-  const match = res.sms.match(/Product Key:([A-Z0-9\-]+)/i);
-  if (match) {
-    productKey = match[1];
-    localStorage.setItem("productKey", productKey);
-  }
-}
-
-      toast.success("Activation successful 🎉");
-
-      setTimeout(() => {
-        navigate("/dashboard");
-      }, 1200);
+      onActivated(res);
     } else {
       toast.error(res?.message || "Invalid PIN");
     }
@@ -136,7 +189,6 @@ if (res.sms) {
     toast.error("Activation failed. Try again.");
   }
 };
-
   return (
     <div className="dashboard">
       <ToastContainer position="top-right" autoClose={3000} />
