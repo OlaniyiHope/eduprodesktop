@@ -1,100 +1,92 @@
-import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
-import { useState, useEffect, useContext } from "react";
+import { HashRouter as Router, Route, Routes, Navigate } from "react-router-dom";
+import { useContext } from "react";
+import { AuthContext } from "./contexts/AuthContext";
 import About from "./pages/About";
+import Activate from "./pages/Activate";
 import AdminDashboard from "./pages/AdminDashboard";
 import All from "./pages/All";
+import AllNoti from "./pages/AllNoti";
 import Ask from "./pages/Ask";
+import BreakHistory from "./pages/BreakHistory";
 import Cbt from "./pages/Cbt";
 import Contact from "./pages/Contact";
+import ContentUpdate from "./pages/ContentUpdate";
 import Dashboard from "./pages/Dashboard";
 import Download from "./pages/Download";
 import Exam from "./pages/Exam";
+import History from "./pages/History";
 import Home from "./pages/Home";
+import Learning from "./pages/Learning";
 import Login from "./pages/Login";
-import ContentUpdate from "./pages/ContentUpdate";
+import ManageUser from "./pages/ManageUser";
+import Note from "./pages/Note";
+import Notification from "./pages/Notification";
+import Payment from "./pages/Payment";
+import PerHistory from "./pages/PerHistory";
 import Practice from "./pages/Practice";
 import PracticeExam from "./pages/PracticeExam";
 import Pricing from "./pages/Pricing";
 import Question from "./pages/Question";
 import Recommend from "./pages/Recommend";
 import Register from "./pages/Register";
-import Services from "./pages/Services";
-import Study from "./pages/Study";
-import Notification from "./pages/Notification";
-import AllNoti from "./pages/AllNoti";
-import History from "./pages/History";
 import ResultHistory from "./pages/ResultHistory";
-import BreakHistory from "./pages/BreakHistory";
-import Activate from "./pages/Activate";
-import Payment from "./pages/Payment";
-import Topic from "./pages/Topic";
-import Start from "./pages/Start";
-import PerHistory from "./pages/PerHistory";
-import StudyMat from "./pages/StudyMat";
-import { AuthContext } from "./contexts/AuthContext";
-import Note from "./pages/Note";
-import Settings from "./pages/Settings";
-import ManageUser from "./pages/ManageUser";
-import Year from "./pages/Year";
 import SavedQuestions from "./pages/SavedQuestion";
-import Learning from "./pages/Learning";
-
-
-
+import Services from "./pages/Services";
+import Settings from "./pages/Settings";
+import Start from "./pages/Start";
+import Study from "./pages/Study";
+import StudyMat from "./pages/StudyMat";
+import Topic from "./pages/Topic";
+import Year from "./pages/Year";
 
 const App = () => {
-  const { user } = useContext(AuthContext); // ✅ single source of truth
-
+  const { user } = useContext(AuthContext);
 
   return (
-    <>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/cbt" element={<Cbt />} />
- <Route path="/" element={user ? <Navigate to="/dashboard" /> : <Home />} />
-<Route path="/dashboard" element={user ? <Dashboard /> : <Navigate to="/" />} />
-
-          <Route path="/recommendation" element={<Recommend />} />
-          <Route path="/ask" element={<Ask />} />
-          <Route path="/saved-questions" element={<SavedQuestions />} />
-
-        
-         
-          <Route path="/study" element={<Study />} />
-          <Route path="/recommendations" element={<Learning />} />
-          <Route path="/practice-exam" element={<PracticeExam />} />
-          <Route path="/note" element={<Note />} />
-    <Route path="/settings" element={<Settings />} />
-          <Route path="/practice" element={<Practice />} />
-          <Route path="/study-material" element={<StudyMat />} />
-          <Route path="/dashboards" element={<AdminDashboard />} />
-          <Route path="/practice-for-utme" element={<All />} />
-          <Route path="/notification" element={<Notification />} />
-          <Route path="/all-notification" element={<AllNoti />} />
-          <Route path="/result-history" element={<ResultHistory />} />
-          <Route path="/start-test" element={<Start />} />
-          <Route path="/result-history-breakdown" element={<BreakHistory />} />
-          <Route path="/performance-history" element={<PerHistory />} />
-          <Route path="/history" element={<History />} />
-          <Route path="/activate" element={<Activate />} />
-          <Route path="/payment" element={<Payment />} />
-          <Route path="/topic" element={<Topic />} />
-            <Route path="/year" element={<Year />} />
-            <Route path="/manage-user" element={<ManageUser />} />
-          <Route path="/about" element={<About />} />
-          <Route path="/service" element={<Services />} />
-          <Route path="/download" element={<Download />} />
-          <Route path="/content-update" element={<ContentUpdate />} />
-          <Route path="/pricing" element={<Pricing />} />
-          <Route path="/contact" element={<Contact />} />
-          <Route path="/start-exam" element={<Exam />} />
-          <Route path="/cbt" element={<Cbt />} />
-          <Route path="/question" element={<Question />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/register" element={<Register />} />
-        </Routes>
-      </BrowserRouter>
-    </>
+    <Router>
+      <Routes>
+        <Route path="/" element={user ? <Navigate to="/dashboard" /> : <Home />} />
+        <Route
+          path="/dashboard"
+          element={user ? <Dashboard /> : <Navigate to="/" />}
+        />
+        <Route path="/cbt" element={<Cbt />} />
+        <Route path="/recommendation" element={<Recommend />} />
+        <Route path="/ask" element={<Ask />} />
+        <Route path="/saved-questions" element={<SavedQuestions />} />
+        <Route path="/study" element={<Study />} />
+        <Route path="/recommendations" element={<Learning />} />
+        <Route path="/practice-exam" element={<PracticeExam />} />
+        <Route path="/note" element={<Note />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="/practice" element={<Practice />} />
+        <Route path="/study-material" element={<StudyMat />} />
+        <Route path="/dashboards" element={<AdminDashboard />} />
+        <Route path="/practice-for-utme" element={<All />} />
+        <Route path="/notification" element={<Notification />} />
+        <Route path="/all-notification" element={<AllNoti />} />
+        <Route path="/result-history" element={<ResultHistory />} />
+        <Route path="/start-test" element={<Start />} />
+        <Route path="/result-history-breakdown" element={<BreakHistory />} />
+        <Route path="/performance-history" element={<PerHistory />} />
+        <Route path="/history" element={<History />} />
+        <Route path="/activate" element={<Activate />} />
+        <Route path="/payment" element={<Payment />} />
+        <Route path="/topic" element={<Topic />} />
+        <Route path="/year" element={<Year />} />
+        <Route path="/manage-user" element={<ManageUser />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/service" element={<Services />} />
+        <Route path="/download" element={<Download />} />
+        <Route path="/content-update" element={<ContentUpdate />} />
+        <Route path="/pricing" element={<Pricing />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="/start-exam" element={<Exam />} />
+        <Route path="/question" element={<Question />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+      </Routes>
+    </Router>
   );
 };
 
