@@ -24,7 +24,7 @@ const TopNavs = () => {
 
   return (
     <div>
-      {/* Desktop Top Navigation (Full Menu) */}
+     
       <div className="top-nav desktop-only shadowss"></div>
 
       {/* Mobile Top Navigation (Logo + Profile Icon Only) */}
